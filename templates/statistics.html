@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Statistiken - Buchverwaltung{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-graph-up"></i> Bibliotheksstatistiken</h2>
+
+<!-- Übersicht -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-speedometer2"></i> Übersicht (berechnet mit Reduce)</h5>
+    </div>
+    <div class="card-body">
+        <div class="row text-center">
+            <div class="col-md-2">
+                <h4>{{ summary.total_books }}</h4>
+                <small class="text-muted">Bücher</small>
+            </div>
+            <div class="col-md-2">
+                <h4>{{ summary.total_pages }}</h4>
+                <small class="text-muted">Seiten</small>
+            </div>
+            <div class="col-md-2">
+                <h4>{{ summary.total_value }} €</h4>
+                <small class="text-muted">Wert</small>
+            </div>
+            <div class="col-md-2">
+                <h4>{{ summary.average_rating }}</h4>
+                <small class="text-muted">⌀ Rating</small>
+            </div>
+            <div class="col-md-2">
+                <h4>{{ summary.oldest_year }}</h4>
+                <small class="text-muted">Ältestes</small>
+            </div>
+            <div class="col-md-2">
+                <h4>{{ summary.newest_year }}</h4>
+                <small class="text-muted">Neuestes</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Genre-Statistiken -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Nach Genre (Reduce-Aggregation)</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Genre</th>
+                            <th>Anzahl</th>
+                            <th>⌀ Seiten</th>
+                            <th>⌀ Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for genre, stats in genre_stats.items() %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ genre }}</span></td>
+                            <td>{{ stats.count }}</td>
+                            <td>{{ stats.avg_pages }}</td>
+                            <td><span class="text-warning">★</span> {{ stats.avg_rating }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Autor-Statistiken -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-person"></i> Nach Autor</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th>Autor</th><th>Bücher</th><th>Seiten</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for author, stats in author_stats.items() %}
+                        <tr>
+                            <td><strong>{{ author }}</strong></td>
+                            <td>{{ stats.count }}</td>
+                            <td>{{ stats.total_pages }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top-Listen -->
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-trophy"></i> Top 5 Bewertung</h5>
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered">
+                    {% for book in top_rated %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ book.title }}</span>
+                        <span class="badge bg-warning text-dark">★ {{ book.rating }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-book"></i> Top 5 Seiten</h5>
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered">
+                    {% for book in longest_books %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ book.title }}</span>
+                        <span class="badge bg-secondary">{{ book.pages }} S.</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-cash-stack"></i> Best Value</h5>
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered">
+                    {% for book in best_value %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ book.title }}</span>
+                        <span class="badge bg-danger">{{ book.value_score }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+                <small class="text-muted">Score = Rating × 100 / Preis</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Code-Beispiel -->
+<div class="card border-info">
+    <div class="card-header bg-info text-white">
+        <i class="bi bi-code-slash"></i> Reduce für Aggregation (B4E)
+    </div>
+    <div class="card-body">
+        <pre class="bg-light p-3"><code># dao/book_dao.py - get_statistics()
+totals = reduce(
+    lambda acc, book: {
+        "pages": acc["pages"] + book.pages,
+        "price": acc["price"] + book.price,
+        "rating_sum": acc["rating_sum"] + book.rating
+    },
+    books,
+    {"pages": 0, "price": 0, "rating_sum": 0}  # Initialwert
+)</code></pre>
+    </div>
+</div>
+{% endblock %}

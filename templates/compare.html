@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Paradigmen-Vergleich{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-code-square"></i> Paradigmen-Vergleich</h2>
+
+<!-- Ergebnis-Vergleich -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-x-circle"></i> Prozedural (Vorher)</h5>
+            </div>
+            <div class="card-body">
+                <pre class="bg-light p-3"><code>def calculate_stats_procedural(books):
+    total_pages = 0
+    total_price = 0
+    genres = []
+    
+    for book in books:
+        total_pages = total_pages + book.pages
+        total_price = total_price + book.price
+        if book.genre not in genres:
+            genres.append(book.genre)
+    
+    avg_pages = total_pages / len(books)
+    return {...}</code></pre>
+                <h6>Ergebnis:</h6>
+                <ul class="list-group">
+                    <li class="list-group-item">Seiten: <strong>{{ procedural_result.total_pages }}</strong></li>
+                    <li class="list-group-item">⌀ Seiten: <strong>{{ procedural_result.avg_pages }}</strong></li>
+                    <li class="list-group-item">Preis: <strong>{{ procedural_result.total_price }} €</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-check-circle"></i> Funktional (Nachher)</h5>
+            </div>
+            <div class="card-body">
+                <pre class="bg-light p-3"><code>def calculate_stats_functional(books):
+    total_pages = reduce(
+        lambda acc, b: acc + b.pages, books, 0
+    )
+    total_price = reduce(
+        lambda acc, b: acc + b.price, books, 0
+    )
+    genres = list(set(map(
+        lambda b: b.genre, books
+    )))
+    return {...}</code></pre>
+                <h6>Ergebnis:</h6>
+                <ul class="list-group">
+                    <li class="list-group-item">Seiten: <strong>{{ functional_result.total_pages }}</strong></li>
+                    <li class="list-group-item">⌀ Seiten: <strong>{{ functional_result.avg_pages }}</strong></li>
+                    <li class="list-group-item">Preis: <strong>{{ functional_result.total_price }} €</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Konzept-Tabelle -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Paradigmen im Vergleich (A1E)</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Aspekt</th>
+                    <th>Prozedural</th>
+                    <th>OOP</th>
+                    <th>Funktional</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Grundeinheit</strong></td>
+                    <td>Prozeduren</td>
+                    <td>Objekte/Klassen</td>
+                    <td>Pure Functions</td>
+                </tr>
+                <tr>
+                    <td><strong>Daten</strong></td>
+                    <td>Mutable, global</td>
+                    <td>Gekapselt</td>
+                    <td>Immutable</td>
+                </tr>
+                <tr>
+                    <td><strong>State</strong></td>
+                    <td>Veränderbar</td>
+                    <td>In Objekten</td>
+                    <td>Keine Seiteneffekte</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Konzepte -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 border-warning">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">Pure Functions (A1G)</h5>
+            </div>
+            <div class="card-body">
+                <p>Eine Funktion ist "pure" wenn:</p>
+                <ol>
+                    <li>Gleicher Input → Gleicher Output</li>
+                    <li>Keine Seiteneffekte</li>
+                </ol>
+                <pre class="bg-light p-2"><code># Pure
+def add(a, b):
+    return a + b
+
+# Nicht Pure (Seiteneffekt)
+total = 0
+def add_to_total(n):
+    global total
+    total += n</code></pre>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card h-100 border-info">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Closures (B2E)</h5>
+            </div>
+            <div class="card-body">
+                <p>Eine Funktion die über äussere Variablen "schliesst":</p>
+                <pre class="bg-light p-2"><code>def create_filter(genre):
+    # Inner function "schliesst über" genre
+    def filter_func(book):
+        return book.genre == genre
+    return filter_func
+
+fantasy_filter = create_filter("Fantasy")
+# fantasy_filter hat noch Zugriff auf "Fantasy"</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

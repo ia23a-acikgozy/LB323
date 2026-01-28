@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}API Dokumentation{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-braces"></i> RESTful API Dokumentation</h2>
+
+<div class="alert alert-info">
+    <strong>Base URL:</strong> <code>http://localhost:5000/api</code>
+</div>
+
+<!-- CRUD Übersicht -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">CRUD-Operationen</h5>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Methode</th>
+                    <th>Endpunkt</th>
+                    <th>Beschreibung</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge bg-success">GET</span></td>
+                    <td><code>/api/books</code></td>
+                    <td>Alle Bücher</td>
+                    <td>200</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-success">GET</span></td>
+                    <td><code>/api/books/{id}</code></td>
+                    <td>Einzelnes Buch</td>
+                    <td>200 / 404</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-warning text-dark">POST</span></td>
+                    <td><code>/api/books</code></td>
+                    <td>Buch erstellen</td>
+                    <td>201 / 400</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-info">PUT</span></td>
+                    <td><code>/api/books/{id}</code></td>
+                    <td>Buch aktualisieren</td>
+                    <td>200 / 404</td>
+                </tr>
+                <tr>
+                    <td><span class="badge bg-danger">DELETE</span></td>
+                    <td><code>/api/books/{id}</code></td>
+                    <td>Buch löschen</td>
+                    <td>200 / 404</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- GET /books -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <span class="badge bg-light text-success me-2">GET</span> /api/books
+    </div>
+    <div class="card-body">
+        <h6>Query Parameter:</h6>
+        <table class="table table-sm">
+            <tr><td><code>genre</code></td><td>Filter nach Genre</td></tr>
+            <tr><td><code>min_rating</code></td><td>Mindestbewertung</td></tr>
+            <tr><td><code>search</code></td><td>Suche in Titel/Autor</td></tr>
+            <tr><td><code>sort</code></td><td>title, year, rating, pages, price</td></tr>
+            <tr><td><code>order</code></td><td>asc / desc</td></tr>
+        </table>
+        <h6>Beispiel:</h6>
+        <pre class="bg-light p-2"><code>curl "http://localhost:5000/api/books?genre=Fantasy&min_rating=4.5"</code></pre>
+    </div>
+</div>
+
+<!-- POST /books -->
+<div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <span class="badge bg-dark me-2">POST</span> /api/books
+    </div>
+    <div class="card-body">
+        <h6>Request Body:</h6>
+        <pre class="bg-light p-2"><code>{
+    "title": "Neues Buch",
+    "author": "Autor Name",
+    "year": 2024,
+    "pages": 300,
+    "genre": "Roman",
+    "rating": 4.5,
+    "price": 19.99
+}</code></pre>
+        <h6>cURL:</h6>
+        <pre class="bg-light p-2"><code>curl -X POST http://localhost:5000/api/books \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Test","author":"A","year":2024,"pages":100,"genre":"G","rating":4.0,"price":9.99}'</code></pre>
+    </div>
+</div>
+
+<!-- Architektur -->
+<div class="card border-info">
+    <div class="card-header bg-info text-white">
+        <i class="bi bi-diagram-3"></i> Architektur: Model → DAO → API
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <h6>models/book.py</h6>
+                <pre class="bg-light p-2 small"><code>@dataclass
+class Book:
+    id: int
+    title: str
+    ...</code></pre>
+            </div>
+            <div class="col-md-4">
+                <h6>dao/book_dao.py</h6>
+                <pre class="bg-light p-2 small"><code>class BookDao:
+    def add_book(self, book):
+        # SQL INSERT
+    def get_all_books(self):
+        # SQL SELECT</code></pre>
+            </div>
+            <div class="col-md-4">
+                <h6>api/books_api.py</h6>
+                <pre class="bg-light p-2 small"><code>@books_api.route('/books')
+def get_all_books():
+    books = dao.get_all_books()
+    return jsonify(...)</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

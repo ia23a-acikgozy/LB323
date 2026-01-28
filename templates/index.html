@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Buchübersicht - Buchverwaltung{% endblock %}
+
+{% block content %}
+<!-- Statistik-Karten -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="bi bi-book fs-1"></i>
+                <h3>{{ summary.total_books }}</h3>
+                <p class="mb-0">Bücher</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="bi bi-file-text fs-1"></i>
+                <h3>{{ summary.total_pages }}</h3>
+                <p class="mb-0">Seiten gesamt</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="bi bi-star fs-1"></i>
+                <h3>{{ summary.average_rating }}</h3>
+                <p class="mb-0">⌀ Bewertung</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="bi bi-currency-euro fs-1"></i>
+                <h3>{{ summary.total_value }}</h3>
+                <p class="mb-0">Gesamtwert</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter-Bereich -->
+<div class="card mb-4">
+    <div class="card-body">
+        <h5><i class="bi bi-funnel"></i> Filter & Sortierung</h5>
+        <form method="GET" action="{{ url_for('index') }}">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Suche</label>
+                    <input type="text" class="form-control" name="search" 
+                           value="{{ search }}" placeholder="Titel oder Autor...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Genre</label>
+                    <select class="form-select" name="genre">
+                        <option value="">Alle Genres</option>
+                        {% for genre in genres %}
+                        <option value="{{ genre }}" {% if genre == selected_genre %}selected{% endif %}>
+                            {{ genre }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Min. Bewertung</label>
+                    <select class="form-select" name="min_rating">
+                        <option value="">Alle</option>
+                        <option value="4.5" {% if selected_rating == '4.5' %}selected{% endif %}>≥ 4.5</option>
+                        <option value="4.0" {% if selected_rating == '4.0' %}selected{% endif %}>≥ 4.0</option>
+                        <option value="3.5" {% if selected_rating == '3.5' %}selected{% endif %}>≥ 3.5</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Sortieren</label>
+                    <select class="form-select" name="sort">
+                        <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>Titel</option>
+                        <option value="rating" {% if selected_sort == 'rating' %}selected{% endif %}>Bewertung</option>
+                        <option value="year" {% if selected_sort == 'year' %}selected{% endif %}>Jahr</option>
+                        <option value="pages" {% if selected_sort == 'pages' %}selected{% endif %}>Seiten</option>
+                        <option value="price" {% if selected_sort == 'price' %}selected{% endif %}>Preis</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="bi bi-search"></i> Filtern
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bücherliste -->
+<div class="card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0">
+            <i class="bi bi-list"></i> Bücherliste 
+            <span class="badge bg-primary">{{ books|length }} Ergebnisse</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if books %}
+        <div class="table-responsive">
+            <table class="table table-hover book-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Titel</th>
+                        <th>Autor</th>
+                        <th>Jahr</th>
+                        <th>Genre</th>
+                        <th>Seiten</th>
+                        <th>Bewertung</th>
+                        <th>Preis</th>
+                        <th>€/Seite</th>
+                        <th>Aktionen</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td><strong>{{ book.title }}</strong></td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.year }}</td>
+                        <td><span class="badge bg-secondary">{{ book.genre }}</span></td>
+                        <td>{{ book.pages }}</td>
+                        <td>
+                            <span class="rating-stars">
+                                {% for i in range(5) %}
+                                    {% if i < book.rating|int %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% elif i < book.rating %}
+                                        <i class="bi bi-star-half"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <small>({{ book.rating }})</small>
+                        </td>
+                        <td>{{ "%.2f"|format(book.price) }} €</td>
+                        <td><small class="text-muted">{{ "%.4f"|format(book.price_per_page) }} €</small></td>
+                        <td>
+                            <a href="{{ url_for('edit_book', book_id=book.id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{{ url_for('delete_book_route', book_id=book.id) }}" 
+                               class="btn btn-sm btn-outline-danger"
+                               onclick="return confirm('Buch wirklich löschen?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted"></i>
+            <p class="text-muted mt-2">Keine Bücher gefunden</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Info-Box -->
+<div class="card mt-4 border-info">
+    <div class="card-header bg-info text-white">
+        <i class="bi bi-info-circle"></i> Funktionale Konzepte auf dieser Seite
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <h6><i class="bi bi-check-circle text-success"></i> Filter (B4)</h6>
+                <small class="text-muted">Verwendet <code>filter()</code> mit Lambdas und Closures</small>
+            </div>
+            <div class="col-md-4">
+                <h6><i class="bi bi-check-circle text-success"></i> Map (B4)</h6>
+                <small class="text-muted">Preis/Seite wird mit <code>map()</code> berechnet</small>
+            </div>
+            <div class="col-md-4">
+                <h6><i class="bi bi-check-circle text-success"></i> Lambda (B3)</h6>
+                <small class="text-muted">Sortierung verwendet Lambda als <code>key</code></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
